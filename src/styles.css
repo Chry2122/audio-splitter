@@ -14,6 +14,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -104,7 +108,8 @@ label.pick {
   pointer-events: none;
 }
 
-#chosen {
+#chosen,
+#merge-chosen {
   color: var(--muted);
   overflow-wrap: anywhere;
 }
@@ -127,14 +132,165 @@ label.pick {
   gap: 0.65rem;
 }
 
+.minutes input,
+.choice input {
+  font: inherit;
+}
+
 .minutes input {
   width: 6rem;
   padding: 0.5rem 0.65rem;
   border: 1px solid var(--line);
   border-radius: 0.7rem;
   background: white;
-  font: inherit;
   font-size: 1rem;
+}
+
+.minutes input:disabled {
+  background: #f6f3ee;
+}
+
+input:disabled {
+  opacity: 0.55;
+}
+
+.modes {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 1.35rem;
+  padding: 0.3rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.modes button {
+  flex: 1;
+  background: transparent;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+}
+
+.modes button[aria-selected="true"] {
+  background: var(--accent);
+  color: white;
+}
+
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+legend {
+  font-weight: 650;
+  padding: 0;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 650;
+  margin: 0.85rem 0 0.45rem;
+}
+
+.choice input {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.list-tools {
+  display: flex;
+  margin-top: 0.85rem;
+}
+
+.list-tools:has(button[hidden]) {
+  display: none;
+}
+
+.file-list {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-height: 22rem;
+  overflow: auto;
+}
+
+.file-list:empty {
+  display: none;
+  margin: 0;
+}
+
+.merge-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.35rem 0.65rem;
+  align-items: center;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: white;
+}
+
+.merge-item.drag-over {
+  border-color: var(--accent);
+  background: #f3faf6;
+}
+
+.merge-item.dragging {
+  opacity: 0.55;
+}
+
+.handle {
+  cursor: grab;
+  color: var(--muted);
+  font-size: 1.15rem;
+  line-height: 1;
+  user-select: none;
+  padding: 0.2rem 0.15rem;
+}
+
+.file-list[data-busy="true"] .handle {
+  cursor: default;
+  pointer-events: none;
+}
+
+.merge-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.merge-text .name {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.merge-text .meta {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.row-actions button,
+#merge-sort {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 0.35rem 0.65rem;
+  font-size: 0.92rem;
 }
 
 .hint,
@@ -239,11 +395,30 @@ progress {
   }
 
   .actions,
+  #zip,
+  #merge-sort {
+    width: 100%;
+  }
+
+  .actions button,
   #zip {
     width: 100%;
   }
 
-  button {
-    width: 100%;
+  .modes button {
+    width: auto;
+  }
+
+  .merge-item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .row-actions {
+    grid-column: 1 / -1;
+  }
+
+  .row-actions button {
+    flex: 1;
+    width: auto;
   }
 }
