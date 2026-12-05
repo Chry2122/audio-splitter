@@ -205,11 +205,57 @@ legend {
 
 .list-tools {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
   margin-top: 0.85rem;
 }
 
-.list-tools:has(button[hidden]) {
+.list-tools:not(:has(button:not([hidden]))) {
   display: none;
+}
+
+.drop-zone {
+  margin-top: 0.85rem;
+  padding: 0.95rem 1rem;
+  border: 1.5px dashed #c9bfb2;
+  border-radius: 0.9rem;
+  background: #fbf8f4;
+  color: var(--muted);
+  text-align: center;
+  cursor: pointer;
+}
+
+.drop-zone p {
+  margin: 0;
+}
+
+.drop-zone .drop-title {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.drop-zone .drop-note {
+  margin-top: 0.25rem;
+  font-size: 0.92rem;
+}
+
+body.file-drag .drop-zone {
+  border-color: var(--accent);
+}
+
+.drop-zone.drop-active {
+  border-color: var(--accent);
+  background: #e7f4ee;
+  color: #14513d;
+}
+
+.drop-zone.drop-active .drop-title {
+  color: #14513d;
+}
+
+body.is-busy .drop-zone {
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .file-list {
@@ -285,7 +331,8 @@ legend {
 }
 
 .row-actions button,
-#merge-sort {
+#merge-sort,
+#merge-clear {
   background: transparent;
   color: var(--ink);
   border: 1px solid var(--line);
@@ -396,7 +443,15 @@ progress {
 
   .actions,
   #zip,
-  #merge-sort {
+  .list-tools {
+    width: 100%;
+  }
+
+  .list-tools {
+    flex-direction: column;
+  }
+
+  .list-tools button {
     width: 100%;
   }
 
