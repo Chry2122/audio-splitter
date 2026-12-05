@@ -2,10 +2,10 @@
   "name": "dividi-audio",
   "version": "1.0.0",
   "private": true,
-  "description": "Sito statico per dividere una registrazione audio in tanti MP3, nel browser.",
+  "description": "Sito statico per dividere o unire registrazioni audio in MP3, nel browser.",
   "type": "module",
   "scripts": {
-    "test": "node --check src/app.js && node --check src/plan-chunks.js && node --check src/zip-store.js && node --check scripts/build.js && node --check scripts/serve.js && node --test tests/*.test.js",
+    "test": "node --check src/app.js && node --check src/plan-chunks.js && node --check src/plan-merge.js && node --check src/zip-store.js && node --check scripts/build.js && node --check scripts/serve.js && node --test tests/*.test.js",
     "build": "node scripts/build.js",
     "start": "node scripts/serve.js"
   },

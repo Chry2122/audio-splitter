@@ -9,7 +9,7 @@ await rm(dist, { recursive: true, force: true });
 await mkdir(join(dist, "vendor", "ffmpeg"), { recursive: true });
 await mkdir(join(dist, "ffmpeg"), { recursive: true });
 
-for (const file of ["index.html", "styles.css", "app.js", "plan-chunks.js", "zip-store.js"]) {
+for (const file of ["index.html", "styles.css", "app.js", "plan-chunks.js", "plan-merge.js", "zip-store.js"]) {
   await cp(join(root, "src", file), join(dist, file));
 }
 

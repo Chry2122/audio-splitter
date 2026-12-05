@@ -6,7 +6,7 @@
     <title>Dividi audio</title>
     <meta
       name="description"
-      content="Dividi una registrazione lunga in tanti file MP3, direttamente nel browser."
+      content="Dividi una registrazione lunga in tanti MP3, oppure unisci tanti file audio, direttamente nel browser."
     />
     <link
       rel="icon"
@@ -20,54 +20,157 @@
       <header>
         <p class="eyebrow">Tutto sul tuo computer</p>
         <h1>Dividi audio</h1>
-        <p class="lead">
+        <p class="lead" id="lead">
           Spezza una registrazione lunga in tanti MP3 più piccoli. Il file non
           lascia questo browser: niente account e niente caricamento su un server,
           anche se la registrazione dura molte ore.
         </p>
       </header>
 
-      <section class="panel" aria-labelledby="file-label">
-        <span class="field-label" id="file-label">File audio</span>
-        <div class="file-row">
-          <label class="pick" for="file">Scegli un file</label>
-          <input
-            id="file"
-            class="sr-only"
-            type="file"
-            accept="audio/*,video/webm,video/mp4,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.webm,.wma,.aiff,.aif,.aifc,.mp4,.mpeg,.mp2,.caf,.m4b,.mkv"
-          />
-          <span id="chosen">Nessun file selezionato</span>
-        </div>
-        <p id="file-info" class="hint">
-          MP3, WAV, M4A, AAC, OGG, FLAC, WEBM e gli altri formati audio più comuni.
-        </p>
-      </section>
+      <div class="modes" role="tablist" aria-label="Cosa vuoi fare">
+        <button
+          type="button"
+          role="tab"
+          id="tab-split"
+          aria-selected="true"
+          aria-controls="panel-split"
+        >
+          Dividi
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-merge"
+          aria-selected="false"
+          aria-controls="panel-merge"
+          tabindex="-1"
+        >
+          Unisci
+        </button>
+      </div>
 
-      <section class="panel">
-        <label for="minutes">Durata di ogni parte</label>
-        <div class="minutes">
-          <input
-            id="minutes"
-            type="number"
-            min="1"
-            max="60"
-            step="any"
-            value="30"
-            inputmode="decimal"
-          />
-          <span>minuti</span>
-        </div>
-        <p class="hint">
-          Da 1 a 60 minuti, come preferisci. Il valore predefinito è 30. L'ultima
-          parte può essere più corta.
-        </p>
-        <p id="plan" class="plan" aria-live="polite"></p>
-      </section>
+      <div id="panel-split" role="tabpanel" aria-labelledby="tab-split">
+        <section class="panel" aria-labelledby="file-label">
+          <span class="field-label" id="file-label">File audio</span>
+          <div class="file-row">
+            <label class="pick" for="file">Scegli un file</label>
+            <input
+              id="file"
+              class="sr-only"
+              type="file"
+              accept="audio/*,video/webm,video/mp4,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.webm,.wma,.aiff,.aif,.aifc,.mp4,.mpeg,.mp2,.caf,.m4b,.mkv"
+            />
+            <span id="chosen">Nessun file selezionato</span>
+          </div>
+          <p id="file-info" class="hint">
+            MP3, WAV, M4A, AAC, OGG, FLAC, WEBM e gli altri formati audio più comuni.
+          </p>
+        </section>
 
-      <div class="actions">
-        <button id="split" type="button">Dividi in MP3</button>
-        <button id="cancel" type="button" hidden>Annulla</button>
+        <section class="panel">
+          <label for="minutes">Durata di ogni parte</label>
+          <div class="minutes">
+            <input
+              id="minutes"
+              type="number"
+              min="1"
+              max="60"
+              step="any"
+              value="30"
+              inputmode="decimal"
+            />
+            <span>minuti</span>
+          </div>
+          <p class="hint">
+            Da 1 a 60 minuti, come preferisci. Il valore predefinito è 30. L'ultima
+            parte può essere più corta.
+          </p>
+          <p id="plan" class="plan" aria-live="polite"></p>
+        </section>
+
+        <div class="actions">
+          <button id="split" type="button">Dividi in MP3</button>
+        </div>
+      </div>
+
+      <div id="panel-merge" role="tabpanel" aria-labelledby="tab-merge" hidden>
+        <section class="panel" aria-labelledby="merge-file-label">
+          <span class="field-label" id="merge-file-label">File audio</span>
+          <div class="file-row">
+            <label class="pick" for="merge-files">Scegli i file</label>
+            <input
+              id="merge-files"
+              class="sr-only"
+              type="file"
+              multiple
+              accept="audio/*,video/webm,video/mp4,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.webm,.wma,.aiff,.aif,.aifc,.mp4,.mpeg,.mp2,.caf,.m4b,.mkv"
+            />
+            <span id="merge-chosen">Nessun file selezionato</span>
+          </div>
+          <p class="hint">
+            Stessi formati della divisione. Puoi selezionarne tanti insieme: in
+            partenza sono in ordine di nome, e l'unione segue l'ordine della lista.
+          </p>
+          <div class="list-tools">
+            <button id="merge-sort" type="button" hidden>Ordina per nome</button>
+          </div>
+          <ol id="merge-list" class="file-list" aria-label="Ordine dei file"></ol>
+        </section>
+
+        <section class="panel">
+          <fieldset>
+            <legend>File in uscita</legend>
+            <label class="choice">
+              <input id="merge-mode-minutes" type="radio" name="merge-mode" value="minutes" checked />
+              Durata di ogni file
+            </label>
+            <div class="minutes">
+              <input
+                id="merge-minutes"
+                type="number"
+                min="1"
+                max="60"
+                step="any"
+                value="30"
+                inputmode="decimal"
+              />
+              <span>minuti</span>
+            </div>
+            <label class="choice">
+              <input id="merge-mode-count" type="radio" name="merge-mode" value="count" />
+              Numero di file
+            </label>
+            <div class="minutes">
+              <input
+                id="merge-count"
+                type="number"
+                min="1"
+                max="999"
+                step="1"
+                value="2"
+                inputmode="numeric"
+                disabled
+              />
+              <span>file</span>
+            </div>
+          </fieldset>
+          <p class="hint">
+            Da 1 a 60 minuti, oppure da 1 a 999 file. L'altro valore si calcola
+            subito. Un file di partenza può essere tagliato tra due risultati, così
+            ogni uscita rispetta la durata richiesta. L'ultimo file può essere più
+            corto. Se indichi il numero di file, ciascuno può durare anche più di
+            un'ora.
+          </p>
+          <p id="merge-plan" class="plan" aria-live="polite"></p>
+        </section>
+
+        <div class="actions">
+          <button id="merge" type="button">Unisci in MP3</button>
+        </div>
+      </div>
+
+      <div class="actions" id="cancel-row" hidden>
+        <button id="cancel" type="button">Annulla</button>
       </div>
 
       <section id="progress-panel" class="panel" hidden>
