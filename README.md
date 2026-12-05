@@ -6,14 +6,14 @@ Due schede, **Dividi** e **Unisci**. Nessun account e nessun caricamento, anche 
 
 ## Dividere
 
-- Scegli un file audio sul tuo computer (MP3, WAV, M4A, AAC, OGG, FLAC, WEBM e gli altri formati letti da ffmpeg).
+- Scegli un file audio sul tuo computer, oppure trascinalo nella zona tratteggiata (MP3, WAV, M4A, AAC, OGG, FLAC, WEBM e gli altri formati letti da ffmpeg).
 - Scegli la durata di ogni parte, da 1 a 60 minuti. Il valore predefinito è 30. Puoi indicare anche i decimali, per esempio 12,5.
 - L'app produce gli MP3 in ordine, con nomi chiari: `registrazione_001.mp3`, `registrazione_002.mp3`, e così via. L'ultima parte può essere più corta.
 - Scarichi tutti i pezzi in un unico ZIP, oppure un file alla volta.
 
 ## Unire
 
-- Scegli tanti file insieme, negli stessi formati della divisione. Compaiono in ordine di nome. Puoi spostarli con Su e Giù, trascinarli, toglierli, oppure rimetterli in ordine di nome: l'unione segue la lista.
+- Scegli tanti file insieme, oppure trascinali nella zona tratteggiata: anche una cartella, se il browser la sa leggere. I file si aggiungono a quelli già in lista e tornano in ordine di nome. Puoi spostarli con Su e Giù, trascinarli, toglierli uno a uno, svuotare la lista, oppure rimetterli in ordine di nome. Un file che non è audio viene ignorato, con un avviso. L'unione segue la lista.
 - Scegli quanto deve durare ogni file in uscita, da 1 a 60 minuti, oppure quanti file vuoi, da 1 a 999. L'altro valore si calcola subito e resta visibile.
 - Esempio: 24 registrazioni da 5 minuti, con parti da 30 minuti, diventano 4 file da 30 minuti. Chiedendo 2 file, diventano 2 file da un'ora.
 - Un file di partenza può essere tagliato tra due risultati, così ogni uscita rispetta la durata richiesta. L'ultimo file può essere più corto. Se indichi il numero di file, ciascuno può durare anche più di un'ora.

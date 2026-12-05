@@ -65,6 +65,10 @@
           <p id="file-info" class="hint">
             MP3, WAV, M4A, AAC, OGG, FLAC, WEBM e gli altri formati audio più comuni.
           </p>
+          <div id="split-drop" class="drop-zone" role="button" tabindex="0">
+            <p class="drop-title">Rilascia qui il file audio</p>
+            <p class="drop-note">Oppure usa Scegli un file.</p>
+          </div>
         </section>
 
         <section class="panel">
@@ -108,11 +112,17 @@
             <span id="merge-chosen">Nessun file selezionato</span>
           </div>
           <p class="hint">
-            Stessi formati della divisione. Puoi selezionarne tanti insieme: in
-            partenza sono in ordine di nome, e l'unione segue l'ordine della lista.
+            Stessi formati della divisione. Nella finestra puoi selezionarne tanti
+            insieme: una nuova scelta si aggiunge a quelli già in lista e l'elenco
+            torna in ordine di nome. Puoi toglierli uno a uno o svuotare la lista.
           </p>
+          <div id="merge-drop" class="drop-zone" role="button" tabindex="0">
+            <p class="drop-title">Rilascia qui i file audio</p>
+            <p class="drop-note">Anche tanti insieme, o una cartella intera.</p>
+          </div>
           <div class="list-tools">
             <button id="merge-sort" type="button" hidden>Ordina per nome</button>
+            <button id="merge-clear" type="button" hidden>Svuota la lista</button>
           </div>
           <ol id="merge-list" class="file-list" aria-label="Ordine dei file"></ol>
         </section>

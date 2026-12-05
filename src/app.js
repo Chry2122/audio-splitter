@@ -20,6 +20,13 @@ import {
   planMerge,
 } from "./plan-merge.js";
 import { buildStoredZipFromBlobs } from "./zip-store.js";
+import {
+  chooseSplitFile,
+  collectFromEntries,
+  combineAudioSelection,
+  skippedAudioNotice,
+  splitDropNotice,
+} from "./accept-audio.js";
 
 const ACCEPT_HINT =
   "MP3, WAV, M4A, AAC, OGG, FLAC, WEBM e gli altri formati audio più comuni.";
@@ -40,7 +47,10 @@ const mergeModeMinutes = document.querySelector("#merge-mode-minutes");
 const mergeModeCount = document.querySelector("#merge-mode-count");
 const mergeRadios = [...document.querySelectorAll('input[name="merge-mode"]')];
 const mergeSortButton = document.querySelector("#merge-sort");
+const mergeClearButton = document.querySelector("#merge-clear");
 const mergeList = document.querySelector("#merge-list");
+const splitDrop = document.querySelector("#split-drop");
+const mergeDrop = document.querySelector("#merge-drop");
 const mergePlan = document.querySelector("#merge-plan");
 const tabSplit = document.querySelector("#tab-split");
 const tabMerge = document.querySelector("#tab-merge");
@@ -127,23 +137,10 @@ splitButton.addEventListener("click", () => {
 mergeFileInput.addEventListener("change", () => {
   const files = [...(mergeFileInput.files ?? [])];
   mergeFileInput.value = "";
-  const token = ++mergePreviewToken;
-  files.sort((left, right) => compareFileNames(left.name, right.name));
-  mergeItems = files.map((file) => ({
-    id: ++mergeSeq,
-    file,
-    duration: null,
-    durationState: file.size === 0 ? "empty" : "reading",
-  }));
-  dragFrom = null;
-  clearResults();
-  clearError();
-  hideNotice();
-  renderMergeList();
-  updateMergeChosen();
-  updateMergePlan();
-  durationWatch = watchDurations(token);
+  addMergeFiles(files);
 });
+
+mergeClearButton.addEventListener("click", clearMergeList);
 
 mergeMinutesInput.addEventListener("input", updateMergePlan);
 mergeCountInput.addEventListener("input", updateMergePlan);
@@ -215,6 +212,21 @@ zipButton.addEventListener("click", async () => {
 });
 
 syncMergeInputs();
+bindFileDrag();
+bindDropZone(splitDrop, (dataTransfer) => {
+  receiveSplitDrop(dataTransfer).catch((error) => {
+    console.error(error);
+    showError("Non riesco a leggere i file rilasciati.");
+  });
+});
+bindDropZone(mergeDrop, (dataTransfer) => {
+  receiveMergeDrop(dataTransfer).catch((error) => {
+    console.error(error);
+    showError("Non riesco a leggere i file rilasciati.");
+  });
+});
+bindZonePicker(splitDrop, fileInput);
+bindZonePicker(mergeDrop, mergeFileInput);
 
 function showMode(mode) {
   if (busy || mode === currentMode) return;
@@ -406,7 +418,7 @@ function watchDurations(token) {
 }
 
 function renderMergeList(focus) {
-  mergeSortButton.hidden = mergeItems.length < 2;
+  syncListTools();
   mergeList.replaceChildren();
   mergeItems.forEach((item, index) => {
     const row = document.createElement("li");
@@ -479,6 +491,173 @@ function removeMergeItem(index) {
   renderMergeList(focusIndex >= 0 ? { index: focusIndex, action: "remove" } : null);
   updateMergeChosen();
   updateMergePlan();
+}
+
+function addMergeFiles(files) {
+  if (busy) return;
+  const existing = mergeItems.map((item) => item.file);
+  const { files: combined, skipped } = combineAudioSelection(existing, files);
+  const noticeText = skippedAudioNotice(skipped.map((file) => file.name));
+  const freshFiles = combined.filter((file) => !existing.includes(file));
+  if (freshFiles.length === 0) {
+    if (noticeText) showNotice(noticeText);
+    return;
+  }
+  const token = ++mergePreviewToken;
+  const fresh = freshFiles.map((file) => ({
+    id: ++mergeSeq,
+    file,
+    duration: null,
+    durationState: file.size === 0 ? "empty" : "reading",
+  }));
+  mergeItems = mergeItems.concat(fresh).sort((left, right) => compareFileNames(left.file.name, right.file.name));
+  dragFrom = null;
+  clearResults();
+  clearError();
+  if (noticeText) showNotice(noticeText);
+  else hideNotice();
+  renderMergeList();
+  updateMergeChosen();
+  updateMergePlan();
+  durationWatch = watchDurations(token);
+}
+
+function clearMergeList() {
+  if (busy || mergeItems.length === 0) return;
+  mergePreviewToken += 1;
+  mergeItems = [];
+  dragFrom = null;
+  clearResults();
+  clearError();
+  hideNotice();
+  renderMergeList();
+  updateMergeChosen();
+  updateMergePlan();
+}
+
+function syncListTools() {
+  mergeSortButton.hidden = mergeItems.length < 2;
+  mergeClearButton.hidden = mergeItems.length === 0;
+  mergeSortButton.disabled = busy;
+  mergeClearButton.disabled = busy;
+}
+
+function isFileDrag(event) {
+  const types = event.dataTransfer?.types;
+  return types != null && [...types].includes("Files");
+}
+
+function bindFileDrag() {
+  window.addEventListener("dragover", (event) => {
+    if (!isFileDrag(event)) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "none";
+    document.body.classList.add("file-drag");
+  });
+  window.addEventListener("dragleave", (event) => {
+    if (event.relatedTarget) return;
+    document.body.classList.remove("file-drag");
+  });
+  window.addEventListener("drop", (event) => {
+    if (!isFileDrag(event)) return;
+    event.preventDefault();
+    document.body.classList.remove("file-drag");
+    splitDrop.classList.remove("drop-active");
+    mergeDrop.classList.remove("drop-active");
+  });
+}
+
+function bindDropZone(zone, onDrop) {
+  let depth = 0;
+  zone.addEventListener("dragenter", (event) => {
+    if (!isFileDrag(event) || busy) return;
+    event.preventDefault();
+    event.stopPropagation();
+    depth += 1;
+    zone.classList.add("drop-active");
+    document.body.classList.add("file-drag");
+  });
+  zone.addEventListener("dragover", (event) => {
+    if (!isFileDrag(event) || busy) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+    zone.classList.add("drop-active");
+  });
+  zone.addEventListener("dragleave", () => {
+    depth -= 1;
+    if (depth <= 0) {
+      depth = 0;
+      zone.classList.remove("drop-active");
+    }
+  });
+  zone.addEventListener("drop", (event) => {
+    if (!isFileDrag(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    depth = 0;
+    zone.classList.remove("drop-active");
+    document.body.classList.remove("file-drag");
+    if (busy) return;
+    onDrop(event.dataTransfer);
+  });
+}
+
+function bindZonePicker(zone, input) {
+  let ignoreClick = false;
+  const open = () => {
+    if (!busy && !ignoreClick) input.click();
+  };
+  zone.addEventListener("drop", () => {
+    ignoreClick = true;
+    setTimeout(() => {
+      ignoreClick = false;
+    }, 300);
+  });
+  zone.addEventListener("click", open);
+  zone.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    open();
+  });
+}
+
+async function filesFromDrop(dataTransfer) {
+  const items = [...(dataTransfer?.items ?? [])];
+  const entries = [];
+  for (const item of items) {
+    if (item.kind && item.kind !== "file") continue;
+    let entry = null;
+    try {
+      entry = item.webkitGetAsEntry?.() ?? null;
+    } catch {
+      entry = null;
+    }
+    if (entry) entries.push(entry);
+  }
+  if (entries.length > 0) {
+    const nested = await collectFromEntries(entries);
+    if (nested.length > 0) return nested;
+  }
+  return [...(dataTransfer?.files ?? [])];
+}
+
+async function receiveSplitDrop(dataTransfer) {
+  const choice = chooseSplitFile(await filesFromDrop(dataTransfer));
+  const noticeText = splitDropNotice(choice);
+  if (!choice.file) {
+    if (noticeText) showNotice(noticeText);
+    return;
+  }
+  const transfer = new DataTransfer();
+  transfer.items.add(choice.file);
+  fileInput.files = transfer.files;
+  fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+  if (noticeText) showNotice(noticeText);
+}
+
+async function receiveMergeDrop(dataTransfer) {
+  addMergeFiles(await filesFromDrop(dataTransfer));
 }
 
 function wireDrag(handle, row, index) {
@@ -1095,12 +1274,14 @@ function paint(ratio, text) {
 
 function setBusy(next) {
   busy = next;
+  document.body.classList.toggle("is-busy", next);
   splitButton.disabled = next;
   fileInput.disabled = next;
   minutesInput.disabled = next;
   mergeButton.disabled = next;
   mergeFileInput.disabled = next;
   mergeSortButton.disabled = next;
+  mergeClearButton.disabled = next;
   tabSplit.disabled = next;
   tabMerge.disabled = next;
   for (const radio of mergeRadios) radio.disabled = next;
